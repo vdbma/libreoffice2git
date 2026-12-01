@@ -13,7 +13,7 @@ def main():
     else:
         options = ["-z"]
 
-    for item in repo.index.diff("HEAD"):
+    for item in repo.index.diff(None):
         if item.deleted_file:
             continue
 
