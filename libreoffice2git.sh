@@ -37,15 +37,17 @@ function checkDependancies {
 
 #Specify Usage
 function help {
-    echo "USAGE: $PROG_NAME [-hpz] -i <file>"
+    echo "USAGE: $PROG_NAME [-hpxmt] -i <file> [-z file_name.odt]"
     echo ""
     echo "    where:
         -i    --input            Input file (.odt format)
         -p    --pictures         Extract the pictures
-        -z    --unzip            Save the full unzipped ODT (includes -p)
+        -x    --extract          Save the full unzipped ODT (includes -p)
+        -z    --compress         Saves a new odt file from extracted files.
         -h    --help             show this help text
         -t    --text             produce .txt file of contents
         -m    --md               produce markdown file of contents
+
     "
     exit 1
 }
@@ -65,7 +67,8 @@ function parseArgs {
         case "$arg" in
             "--input")        set -- "$@" "-i" ;;
             "--pictures")     set -- "$@" "-p" ;;
-            "--unzip")        set -- "$@" "-z" ;;
+            "--extract")      set -- "$@" "-x" ;;
+            "--compress")     set -- "$@" "-z" ;;
             "--help")         set -- "$@" "-h" ;;
             "--text")         set -- "$@" "-t" ;;
             "--md")           set -- "$@" "-m" ;;
@@ -89,8 +92,8 @@ function parseArgs {
             p) # Save the unzipped ODT contents
                     ARG_PICTURES=1
                     ;;
-            z) # Save the unzipped ODT contents
-                    ARG_UNZIP=1
+            x) # Save the unzipped ODT contents
+                    ARG_EXTRACT=1
                     ;;
             m) # Save the unzipped ODT contents to md
                     ARG_MD=1
@@ -121,7 +124,7 @@ function extract {
     fi
 
     #Unzip the odt file and change to that directory
-    if [ $ARG_UNZIP == 1 ]; then
+    if [ $ARG_EXTRACT == 1 ]; then
         echo "Progress:    Unzipping .......................... $FILE_BASENAME"
         unzip -qo $FILE_BASENAME -d $EXTRACTION_DIR
     fi
@@ -140,7 +143,7 @@ function extract {
         pandoc -f odt -i ../$FILE_BASENAME -s -t plain -o content.txt
     fi
 
-    if [ $ARG_UNZIP == 1 ]; then
+    if [ $ARG_EXTRACT == 1 ]; then
         echo "Progress:    Linting xml from ................... $FILE_BASENAME"
         for f in *.xml; do
             echo $f
@@ -150,32 +153,40 @@ function extract {
     return 0
 }
 
+function compress {
+
+    return 0
+}
+
 function main {
 
     #Variables
     local ARG_PICTURES=0
-    local ARG_UNZIP=0
     local ARG_MD=0
     local ARG_TXT=0
     local PROG_NAME=$0
+    local ARG_PICTURES=0
+    local ARG_EXTRACT=0
+    local ARG_COMPRESS=0
+
 
     checkDependancies;
 
     parseArgs "$@";
 
-    #Change to the directory of the file
-    cd $(dirname "$ARG_FILENAME")
-    FILE_BASENAME=$(basename "$ARG_FILENAME")
-    local EXTRACTION_DIR="$FILE_BASENAME.extracted"
-
-    extract
-
-
+    if [ ARG_EXTRACT] || [ ARG_COMPRESS ]; then
+        #Change to the directory of the file
+        cd $(dirname "$ARG_FILENAME")
+        FILE_BASENAME=$(basename "$ARG_FILENAME")
+        local EXTRACTION_DIR="$FILE_BASENAME.extracted"
+    fi
 
 
-
-
-
+    if [ ARG_EXTRACT ]; then
+        extract
+    elif [ ARG_COMPRESS ]; then
+        compress
+    fi
 
     return 0
 
