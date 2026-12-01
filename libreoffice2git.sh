@@ -7,16 +7,19 @@
 # Script for converting Libreoffice ODT file format to a git safe format without modifying original document
 
 # SEE ALSO
-# https://github.com/TomasHubelbauer/modern-office-git-diff
+# https://github.com/vdbma/libreoffice2git
+# forked and improved from
+# https://github.com/timwiel/libreoffice2git
 
-# Author          Tim Wiel <timwiel@gmail.com>
-# Version         20200507
+# Author          vdbma
 
 
 
 #Variables
 ARG_PICTURES=0
 ARG_UNZIP=0
+ARG_MD=0
+ARG_TXT=0
 PROG_NAME=$0
 
 #Check required commands are installed
@@ -25,11 +28,13 @@ if ! [ -x "$(command -v unzip)" ]; then
   exit 1
 fi
 if ! [ -x "$(command -v pandoc)" ]; then
-  echo 'Error: pandoc is not installed.' >&2
+  echo 'Error: pandoc is not installed.Install it with\n
+  \$ sudo apt install pandoc' >&2
   exit 1
 fi
 if ! [ -x "$(command -v xmllint)" ]; then
-  echo 'Error: xmllint is not installed.' >&2
+  echo 'Error: xmllint is not installed. Install it with\n
+  \$ sudo apt install libxml2-utils' >&2
   exit 1
 fi
 
@@ -41,6 +46,8 @@ for arg in "$@"; do
     "--pictures")   set -- "$@" "-p" ;;
     "--unzip")      set -- "$@" "-z" ;;
     "--help")       set -- "$@" "-h" ;;
+    "--text")       set -- "$@" "-t" ;;
+    "--md")         set -- "$@" "-m" ;;
     *)              set -- "$@" "$arg"
   esac
 done
@@ -54,12 +61,14 @@ function help {
     -p  --pictures      Extract the pictures
     -z  --unzip         Save the full unzipped ODT (includes -p)
     -h  --help          show this help text
+    -t  --text          produce .txt file of contents
+    -m  --md            produce markdown file of contents
   "
   exit 1
 }
 
 #Check for help and invalid options
-while getopts ":hi:pz" opt; do
+while getopts ":hi:pzmt" opt; do
   case $opt in
     h) # Display help
         help
@@ -77,6 +86,12 @@ while getopts ":hi:pz" opt; do
         ;;
     z) # Save the unzipped ODT contents
         ARG_UNZIP=1
+        ;;
+    m) # Save the unzipped ODT contents to md
+        ARG_MD=1
+        ;;
+    t) # Save the unzipped ODT contents to txt
+        ARG_TXT=1
         ;;
     \?) # incorrect option
       echo "ERROR: Invalid option"
@@ -112,12 +127,16 @@ fi
 #Change to GIT DIR
 cd $GIT_DIR
 
-#Create raw text formats
-echo "Progress:  Creating markdown file of .......... $FILE_BASENAME"
-pandoc -f odt -i ../$FILE_BASENAME -s -t markdown_strict -o content.md
+if [ $ARG_MD == 1 ]; then
+  #Create raw text formats
+  echo "Progress:  Creating markdown file of .......... $FILE_BASENAME"
+  pandoc -f odt -i ../$FILE_BASENAME -s -t markdown_strict -o content.md
+fi
 
-echo "Progress:  Creating text file of .............. $FILE_BASENAME"
-pandoc -f odt -i ../$FILE_BASENAME -s -t plain -o content.txt
+if [ $ARG_TXT == 1 ]; then
+  echo "Progress:  Creating text file of .............. $FILE_BASENAME"
+  pandoc -f odt -i ../$FILE_BASENAME -s -t plain -o content.txt
+fi
 
 if [ $ARG_UNZIP == 1 ]; then
   echo "Progress:  Linting xml from ................... $FILE_BASENAME"
