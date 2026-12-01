@@ -2,6 +2,6 @@
   name: Extract and add
   language: python
   always_run: true
-  entry: libreoffice2git.py
+  entry: libreoffice2git
   description: Extracts odt file and add it to git
   files: (\.odt)$
