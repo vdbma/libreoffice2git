@@ -107,44 +107,27 @@ function parseArgs {
     done
 }
 
-function main {
-
-    #Variables
-    local ARG_PICTURES=0
-    local ARG_UNZIP=0
-    local ARG_MD=0
-    local ARG_TXT=0
-    local PROG_NAME=$0
-
-    checkDependancies;
-
-    parseArgs "$@";
-
-    #Change to the directory of the file
-    cd $(dirname "$ARG_FILENAME")
-    FILE_BASENAME=$(basename "$ARG_FILENAME")
-    local GIT_DIR="$FILE_BASENAME.git"
-
+function extract {
     #Recreate the Git Directory
     # - We need to remove and allow commands to add again so that removed pictures, objects, etc. in new revisions are removed from GIT
     echo "Progress:    Creating Git Directory for ......... $FILE_BASENAME"
-    rm -fr $GIT_DIR
-    mkdir -p $GIT_DIR
+    rm -fr $EXTRACTION_DIR
+    mkdir -p $EXTRACTION_DIR
 
     #Unzip the odt file and change to that directory
     if [ $ARG_PICTURES == 1 ]; then
         echo "Progress:    Extracting Pictures ................ $FILE_BASENAME"
-        unzip -qo $FILE_BASENAME 'Pictures/*' -d $GIT_DIR
+        unzip -qo $FILE_BASENAME 'Pictures/*' -d $EXTRACTION_DIR
     fi
 
     #Unzip the odt file and change to that directory
     if [ $ARG_UNZIP == 1 ]; then
         echo "Progress:    Unzipping .......................... $FILE_BASENAME"
-        unzip -qo $FILE_BASENAME -d $GIT_DIR
+        unzip -qo $FILE_BASENAME -d $EXTRACTION_DIR
     fi
 
     #Change to GIT DIR
-    cd $GIT_DIR
+    cd $EXTRACTION_DIR
 
     if [ $ARG_MD == 1 ]; then
         #Create raw text formats
@@ -164,8 +147,36 @@ function main {
             xmllint --format $f --output $f
         done
     fi
+    return 0
+}
 
-    #Exit the script
+function main {
+
+    #Variables
+    local ARG_PICTURES=0
+    local ARG_UNZIP=0
+    local ARG_MD=0
+    local ARG_TXT=0
+    local PROG_NAME=$0
+
+    checkDependancies;
+
+    parseArgs "$@";
+
+    #Change to the directory of the file
+    cd $(dirname "$ARG_FILENAME")
+    FILE_BASENAME=$(basename "$ARG_FILENAME")
+    local EXTRACTION_DIR="$FILE_BASENAME.extracted"
+
+    extract
+
+
+
+
+
+
+
+
     return 0
 
 }
