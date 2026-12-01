@@ -1,0 +1,17 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: trailing-whitespace
+        files: \.sh$
+  - repo: https://opendev.org/openstack/bashate
+    rev: master
+    hooks:
+      - id: bashate
+        args: [--ignore=E006] # ignore long lines error
+        files: \.sh$
+
+
+  

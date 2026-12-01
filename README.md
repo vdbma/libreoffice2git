@@ -9,22 +9,28 @@ This script provides a work-around in the meantime by creating a folder for each
 
 ## Features
 
-- Creates a subfolder called <FILENAME.odt.git> in the folder the .odt file resides in
+- Creates a subfolder called <FILENAME.odt.extracted> in the folder the .odt file resides in
 - Creates Markdown and Plaintext using pandoc
 - Optionally:
   - Exports embeded pictures from the .odt file
   - Exports the whole "flat odt xml" file but tidies the XML using xmllint for easier comparisions
+- Performs the reverse operation: From an de-compressed odt -> creates a new odt file.
 
 ## Usage
 
 ```
-USAGE: ./libreoffice2git.sh [-hpz] -i <file>
+$ bash libreoffice2git.sh --help
+USAGE:
+  libreoffice2git.sh [-hpmt] -x ODT_FILE <location>
+  libreoffice2git.sh -z DIR OUT_ODT_FILE
 
-  where:
-    -i  --input         Input file (.odt format)
-    -p  --pictures      Extract the pictures
-    -z  --unzip         Save the full unzipped ODT (includes -p)
-    -h  --help          show this help text
+    where:
+        -p    --pictures         Extract the pictures
+        -x    --extract          Input file.odt. Save the full unzipped ODT (includes -p). location is './' by default
+        -z    --compress         Saves a new odt file from extracted files.
+        -h    --help             show this help text
+        -t    --text             produce .txt file of contents
+        -m    --md               produce markdown file of contents
 ```
 
 Please note that this script requires unzip, pandoc and xmllint to be installed. These are easily installed on Mac (from Homebrew)(e.g. `brew install pandoc`) or Ubuntu (e.g. `apt-get install pandoc`)
@@ -34,20 +40,27 @@ Please note that this script requires unzip, pandoc and xmllint to be installed.
 Extract just markdown and plaintext from resume.odt
 
 ```
-./libreoffice2git.sh --input resume.odt
+./libreoffice2git.sh -x resume.odt
 ```
 
 Extract just markdown and plaintext with pictures from resume.odt
 
 ```
-./libreoffice2git.sh --pictures --input resume.odt
+./libreoffice2git.sh --pictures -x resume.odt
 ```
 
 Flatten the .odt into xml, pictures with markdown and plaintext from resume.odt
 
 ```
-./libreoffice2git.sh --pictures --unzip --input resume.odt
+./libreoffice2git.sh --pictures --unzip -x resume.odt
 ```
+
+Produce a new odt from data in `directory/`
+
+```
+./libreoffice2git.sh -z directory new_file.odt
+```
+
 
 ## Git Pre-Commit Hook
 
