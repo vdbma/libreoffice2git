@@ -5,10 +5,13 @@ repos:
       - id: check-merge-conflict
       - id: check-yaml
       - id: trailing-whitespace
-        files: ".*\\.(?:sh)$"
+        files: \.sh$
   - repo: https://opendev.org/openstack/bashate
     rev: master
     hooks:
       - id: bashate
-        files: ".*\\.(?:sh)$"
+        args: [--ignore=E006] # ignore long lines error
+        files: \.sh$
+
+
   
