@@ -37,12 +37,13 @@ function checkDependancies {
 
 #Specify Usage
 function help {
-    echo "USAGE: $PROG_NAME [-hpxmt] -i <file> [-z file_name.odt]"
+    echo "USAGE:"
+    echo "  $PROG_NAME -x [-hpmt] ODT_FILE"
+    echo "  $PROG_NAME -z DIR OUT_ODT_FILE"
     echo ""
     echo "    where:
-        -i    --input            Input file (.odt format)
         -p    --pictures         Extract the pictures
-        -x    --extract          Save the full unzipped ODT (includes -p)
+        -x    --extract          Input file.odt. Save the full unzipped ODT (includes -p)
         -z    --compress         Saves a new odt file from extracted files.
         -h    --help             show this help text
         -t    --text             produce .txt file of contents
@@ -61,7 +62,6 @@ function parseArgs {
     fi
 
     # Transform long options to short ones
-
     for arg in "$@"; do
         shift
         case "$arg" in
@@ -72,45 +72,87 @@ function parseArgs {
             "--help")         set -- "$@" "-h" ;;
             "--text")         set -- "$@" "-t" ;;
             "--md")           set -- "$@" "-m" ;;
-            *)                set -- "$@" "$arg"
+            *)                set -- "$@" "$arg" ;;
         esac
     done
-    #Check for help and invalid options
-    while getopts "hi:pzmt" opt; do
+
+    # Parse options
+    while getopts ":hi:pxzmt" opt; do
         case $opt in
-            h) # Display help
-                    help
-                    exit;;
-            i) # Check file input is correct
-                    ARG_FILENAME="$OPTARG"
-                    if [[ $(file --mime-type -b "$ARG_FILENAME") != application/vnd.oasis.opendocument.text ]]; then
-                        echo "ERROR: Invalid filetype"
-                        echo ""
-                        help
-                    fi
-                    ;;
-            p) # Save the unzipped ODT contents
-                    ARG_PICTURES=1
-                    ;;
-            x) # Save the unzipped ODT contents
-                    ARG_EXTRACT=1
-                    ;;
-            z) # Save the unzipped ODT contents
-                    ARG_COMPRESS=1
-                    ;;
-            m) # Save the unzipped ODT contents to md
-                    ARG_MD=1
-                    ;;
-            t) # Save the unzipped ODT contents to txt
-                    ARG_TXT=1
-                    ;;
-            \?) # incorrect option
-                echo "ERROR: Invalid option"
-                echo ""
+            h)
                 help
-                exit;;
+                exit
+                ;;
+            i)
+                ARG_FILENAME="$OPTARG"
+                ;;
+            p)
+                ARG_PICTURES=1
+                ;;
+            x)
+                ARG_EXTRACT=1
+                ;;
+            z)
+                ARG_COMPRESS=1
+                ;;
+            m)
+                ARG_MD=1
+                ;;
+            t)
+                ARG_TXT=1
+                ;;
+            \?)
+                echo "ERROR: Invalid option"
+                echo
+                help
+                exit 1
+                ;;
+            :)
+                echo "ERROR: Option -$OPTARG requires an argument."
+                exit 1
+                ;;
         esac
     done
+
+    # Collect positional arguments
+    shift $((OPTIND - 1))
+
+    if [[ "$ARG_EXTRACT" == 1 && "$ARG_COMPRESS" == 1 ]]; then
+        echo "ERROR: Extract and compress are mutually exclusive."
+        exit 1
+    fi
+
+    if [[ "$ARG_COMPRESS" == 1 ]]; then
+        [[ $# == 2 ]] || {
+            echo "ERROR: Compress requires DIR and OUT_ODT_FILE."
+            help
+            exit 1
+        }
+
+        ARG_DIRECTORY="$1"
+        ARG_OUTPUT="$2"
+
+    elif [[ "$ARG_EXTRACT" == 1 ]]; then
+        [[ $# == 1 ]] || {
+            echo "ERROR: Extract requires ODT_FILE."
+            help
+            exit 1
+        }
+
+        ARG_FILENAME="$1"
+
+        if [[ $(file --mime-type -b "$ARG_FILENAME") != application/vnd.oasis.opendocument.text ]]; then
+            echo "ERROR: Invalid filetype"
+            exit 1
+        fi
+
+    else
+        echo "ERROR: Specify either -x or -z."
+        help
+        exit 1
+    fi
+
+    return 0
 }
 
 function extract {
@@ -157,6 +199,8 @@ function extract {
 }
 
 function compress {
+
+    tar -cz $EXTRACTION_DIR -f $ARG_FILENAME.odt
 
     return 0
 }
