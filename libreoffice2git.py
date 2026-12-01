@@ -8,7 +8,10 @@ def main():
     repo = Repo(Path.cwd(), search_parent_directories=True)
     git_root = Path(repo.working_tree_dir)
 
-    options = sys.argv[1:] if len(sys.argv) > 1 else ["-z"]
+    if len(sys.argv) > 1:
+        options = sys.argv[1:]
+    else:
+        options = ["-z"]
 
     for item in repo.index.diff("HEAD"):
         if item.deleted_file:
