@@ -177,10 +177,37 @@ function extract {
 }
 
 function compress {
-    echo "Progress:    Compressing files in......... $EXTRACTION_DIR"
-    tar -cz $ARG_EXTRACTION_DIR -f $ARG_FILENAME
+    echo "Progress:    Reformatting files in......... $EXTRACTION_DIR"
 
-    return 0
+    tmp_dir=$(mktemp -d)
+    echo "$tmp_dir"
+
+    cp -r "$EXTRACTION_DIR"/. "$tmp_dir"/
+
+    find "$tmp_dir" -type f -name '*.xml' -print0 |
+    while IFS= read -r -d '' fileName; do
+        xmllint --noblanks "$fileName" | tr -d '\n' > "$fileName.tmp"
+        mv "$fileName.tmp" "$fileName"
+    done
+
+    # Resolve output path before changing directory
+    output_file="$(realpath -m "$ARG_FILENAME")"
+    rm -f "$output_file"
+
+    echo "Progress:    Compressing files in......... $EXTRACTION_DIR"
+
+    (
+        cd "$tmp_dir" || exit 1
+
+        zip -0 "$output_file" mimetype || exit 1
+        zip -r "$output_file" . -x mimetype
+    )
+
+    result=$?
+
+    rm -rf "$tmp_dir"
+
+    return "$result"
 }
 
 function main {
