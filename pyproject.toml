@@ -11,17 +11,4 @@ dependencies = ["GitPython"]
 libreoffice2git = "libreoffice2git:main"
 
 [tool.setuptools]
-py-modules = ["libreoffice2git"][build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "libreoffice2git-hook"
-version = "1.0.0"
-dependencies = ["GitPython"]
-
-[project.scripts]
-libreoffice2git = "libreoffice2git:main"
-
-[tool.setuptools]
 py-modules = ["libreoffice2git"]
