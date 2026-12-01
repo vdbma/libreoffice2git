@@ -50,7 +50,14 @@ function help {
 }
 
 function parseArgs(){
+  if [ $# == 0 ]; then
+    echo "Missing argument."
+    help
+    exit 1
+  fi
+
   # Transform long options to short ones
+
   for arg in "$@"; do
     shift
     case "$arg" in
@@ -64,7 +71,7 @@ function parseArgs(){
     esac
   done
   #Check for help and invalid options
-  while getopts ":hi:pzmt" opt; do
+  while getopts "hi:pzmt" opt; do
     case $opt in
       h) # Display help
           help
