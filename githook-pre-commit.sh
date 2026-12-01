@@ -13,6 +13,12 @@
 #Git root directory
 GIT_ROOT=$(pwd)
 
+if [[ "$@" == "" ]]; then
+    OPTIONS="-z"
+else
+    OPTIONS="$@"
+fi
+
 #Run over the files to be committed
 while read status file; do
     # skip deleted files
@@ -24,7 +30,7 @@ while read status file; do
     if [[ "$file" =~ .odt$ ]]; then
         if [ -d "$GIT_ROOT/$file.git" ]; then
             #Run the libreoffice2git.sh script
-            $GIT_ROOT/libreoffice2git.sh --pictures --input $GIT_ROOT/$file > /dev/null 2> /dev/null
+            $GIT_ROOT/libreoffice2git.sh $OPTIONS $GIT_ROOT/$file > /dev/null 2> /dev/null
             git add $GIT_ROOT/$file.git > /dev/null 2> /dev/null
         fi
     fi
