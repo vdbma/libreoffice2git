@@ -221,11 +221,11 @@ function main {
 
     parseArgs "$@";
 
-    if [ ARG_EXTRACT] || [ ARG_COMPRESS ]; then
+    if [ ARG_EXTRACT ] || [ ARG_COMPRESS ]; then
         #Change to the directory of the file
         cd $(dirname "$ARG_FILENAME")
         FILE_BASENAME=$(basename "$ARG_FILENAME")
-        local EXTRACTION_DIR="$FILE_BASENAME.extracted"
+        EXTRACTION_DIR="$FILE_BASENAME.extracted"
     fi
 
 
