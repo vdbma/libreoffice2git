@@ -38,6 +38,7 @@ def is_same(dir1, dir2):
         return False
     for subdir in compared.common_dirs:
         if not is_same(os.path.join(dir1, subdir), os.path.join(dir2, subdir)):
+            print(f"Difference found in {os.path.join(dir1, subdir)} and {os.path.join(dir2, subdir)}")
             return False
     return True
 
