@@ -199,7 +199,7 @@ function extract {
 }
 
 function compress {
-
+    echo "Progress:    Compressing files in......... $EXTRACTION_DIR"
     tar -cz $EXTRACTION_DIR -f $ARG_FILENAME.odt
 
     return 0
