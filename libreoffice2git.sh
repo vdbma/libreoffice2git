@@ -4,31 +4,32 @@
 # Libreoffice ODT to GIT-Friendly
 
 # DESCRIPTION
-# Script for converting Libreoffice ODT file format to a git safe format without modifying original document
+# Script for converting Libreoffice ODT file format to a git safe format without modifying
+# original document
 
 # SEE ALSO
 # https://github.com/vdbma/libreoffice2git
 # forked and improved from
 # https://github.com/timwiel/libreoffice2git
 
-# Author          vdbma
+# Author                    vdbma
 
-function checkDependancies(){
-  #Check required commands are installed
-  if ! [ -x "$(command -v unzip)" ]; then
-    echo 'Error: unzip is not installed.' >&2
-    exit 1
-  fi
-  if ! [ -x "$(command -v pandoc)" ]; then
-    echo 'Error: pandoc is not installed.Install it with\n
-    \$ sudo apt install pandoc' >&2
-    exit 1
-  fi
-  if ! [ -x "$(command -v xmllint)" ]; then
-    echo 'Error: xmllint is not installed. Install it with\n
-    \$ sudo apt install libxml2-utils' >&2
-    exit 1
-  fi
+function checkDependancies {
+    #Check required commands are installed
+    if ! [ -x "$(command -v unzip)" ]; then
+        echo 'Error: unzip is not installed.' >&2
+        exit 1
+    fi
+    if ! [ -x "$(command -v pandoc)" ]; then
+        echo 'Error: pandoc is not installed.Install it with\n
+        \$ sudo apt install pandoc' >&2
+        exit 1
+    fi
+    if ! [ -x "$(command -v xmllint)" ]; then
+        echo 'Error: xmllint is not installed. Install it with\n
+        \$ sudo apt install libxml2-utils' >&2
+        exit 1
+    fi
 
 }
 
@@ -36,136 +37,136 @@ function checkDependancies(){
 
 #Specify Usage
 function help {
-  echo "USAGE: $PROG_NAME [-hpz] -i <file>"
-  echo ""
-  echo "  where:
-    -i  --input         Input file (.odt format)
-    -p  --pictures      Extract the pictures
-    -z  --unzip         Save the full unzipped ODT (includes -p)
-    -h  --help          show this help text
-    -t  --text          produce .txt file of contents
-    -m  --md            produce markdown file of contents
-  "
-  exit 1
-}
-
-function parseArgs(){
-  if [ $# == 0 ]; then
-    echo "At least one argument is required, see --help below."
-    echo
-    help
+    echo "USAGE: $PROG_NAME [-hpz] -i <file>"
+    echo ""
+    echo "    where:
+        -i    --input            Input file (.odt format)
+        -p    --pictures         Extract the pictures
+        -z    --unzip             Save the full unzipped ODT (includes -p)
+        -h    --help              show this help text
+        -t    --text              produce .txt file of contents
+        -m    --md                produce markdown file of contents
+    "
     exit 1
-  fi
-
-  # Transform long options to short ones
-
-  for arg in "$@"; do
-    shift
-    case "$arg" in
-      "--input")      set -- "$@" "-i" ;;
-      "--pictures")   set -- "$@" "-p" ;;
-      "--unzip")      set -- "$@" "-z" ;;
-      "--help")       set -- "$@" "-h" ;;
-      "--text")       set -- "$@" "-t" ;;
-      "--md")         set -- "$@" "-m" ;;
-      *)              set -- "$@" "$arg"
-    esac
-  done
-  #Check for help and invalid options
-  while getopts "hi:pzmt" opt; do
-    case $opt in
-      h) # Display help
-          help
-          exit;;
-      i) # Check file input is correct
-          ARG_FILENAME="$OPTARG"
-          if [[ $(file --mime-type -b "$ARG_FILENAME") != application/vnd.oasis.opendocument.text ]]; then
-            echo "ERROR: Invalid filetype"
-            echo ""
-            help
-          fi
-          ;;
-      p) # Save the unzipped ODT contents
-          ARG_PICTURES=1
-          ;;
-      z) # Save the unzipped ODT contents
-          ARG_UNZIP=1
-          ;;
-      m) # Save the unzipped ODT contents to md
-          ARG_MD=1
-          ;;
-      t) # Save the unzipped ODT contents to txt
-          ARG_TXT=1
-          ;;
-      \?) # incorrect option
-        echo "ERROR: Invalid option"
-        echo ""
-        help
-        exit;;
-    esac
-  done
 }
 
-function main(){
+function parseArgs {
+    if [ $# == 0 ]; then
+        echo "At least one argument is required, see --help below."
+        echo
+        help
+        exit 1
+    fi
 
-  #Variables
-  local ARG_PICTURES=0
-  local ARG_UNZIP=0
-  local ARG_MD=0
-  local ARG_TXT=0
-  local PROG_NAME=$0
+    # Transform long options to short ones
 
-  checkDependancies;
-
-  parseArgs;  
-
-  #Change to the directory of the file
-  cd $(dirname "$ARG_FILENAME")
-  local FILE_BASENAME=$(basename "$ARG_FILENAME")
-  local GIT_DIR="$FILE_BASENAME.git"
-
-  #Recreate the Git Directory
-  # - We need to remove and allow commands to add again so that removed pictures, objects, etc. in new revisions are removed from GIT
-  echo "Progress:  Creating Git Directory for ......... $FILE_BASENAME"
-  rm -fr $GIT_DIR
-  mkdir -p $GIT_DIR
-
-  #Unzip the odt file and change to that directory
-  if [ $ARG_PICTURES == 1 ]; then
-    echo "Progress:  Extracting Pictures ................ $FILE_BASENAME"
-    unzip -qo $FILE_BASENAME 'Pictures/*' -d $GIT_DIR
-  fi
-
-  #Unzip the odt file and change to that directory
-  if [ $ARG_UNZIP == 1 ]; then
-    echo "Progress:  Unzipping .......................... $FILE_BASENAME"
-    unzip -qo $FILE_BASENAME -d $GIT_DIR
-  fi
-
-  #Change to GIT DIR
-  cd $GIT_DIR
-
-  if [ $ARG_MD == 1 ]; then
-    #Create raw text formats
-    echo "Progress:  Creating markdown file of .......... $FILE_BASENAME"
-    pandoc -f odt -i ../$FILE_BASENAME -s -t markdown_strict -o content.md
-  fi
-
-  if [ $ARG_TXT == 1 ]; then
-    echo "Progress:  Creating text file of .............. $FILE_BASENAME"
-    pandoc -f odt -i ../$FILE_BASENAME -s -t plain -o content.txt
-  fi
-
-  if [ $ARG_UNZIP == 1 ]; then
-    echo "Progress:  Linting xml from ................... $FILE_BASENAME"
-    for f in *.xml; do
-      echo $f
-      xmllint --format $f --output $f
+    for arg in "$@"; do
+        shift
+        case "$arg" in
+            "--input")        set -- "$@" "-i" ;;
+            "--pictures")     set -- "$@" "-p" ;;
+            "--unzip")        set -- "$@" "-z" ;;
+            "--help")         set -- "$@" "-h" ;;
+            "--text")         set -- "$@" "-t" ;;
+            "--md")           set -- "$@" "-m" ;;
+            *)                set -- "$@" "$arg"
+        esac
     done
-  fi
+    #Check for help and invalid options
+    while getopts "hi:pzmt" opt; do
+        case $opt in
+            h) # Display help
+                    help
+                    exit;;
+            i) # Check file input is correct
+                    ARG_FILENAME="$OPTARG"
+                    if [[ $(file --mime-type -b "$ARG_FILENAME") != application/vnd.oasis.opendocument.text ]]; then
+                        echo "ERROR: Invalid filetype"
+                        echo ""
+                        help
+                    fi
+                    ;;
+            p) # Save the unzipped ODT contents
+                    ARG_PICTURES=1
+                    ;;
+            z) # Save the unzipped ODT contents
+                    ARG_UNZIP=1
+                    ;;
+            m) # Save the unzipped ODT contents to md
+                    ARG_MD=1
+                    ;;
+            t) # Save the unzipped ODT contents to txt
+                    ARG_TXT=1
+                    ;;
+            \?) # incorrect option
+                echo "ERROR: Invalid option"
+                echo ""
+                help
+                exit;;
+        esac
+    done
+}
 
-  #Exit the script
-  return 0
+function main {
+
+    #Variables
+    local ARG_PICTURES=0
+    local ARG_UNZIP=0
+    local ARG_MD=0
+    local ARG_TXT=0
+    local PROG_NAME=$0
+
+    checkDependancies;
+
+    parseArgs;
+
+    #Change to the directory of the file
+    cd $(dirname "$ARG_FILENAME")
+    FILE_BASENAME=$(basename "$ARG_FILENAME")
+    local GIT_DIR="$FILE_BASENAME.git"
+
+    #Recreate the Git Directory
+    # - We need to remove and allow commands to add again so that removed pictures, objects, etc. in new revisions are removed from GIT
+    echo "Progress:    Creating Git Directory for ......... $FILE_BASENAME"
+    rm -fr $GIT_DIR
+    mkdir -p $GIT_DIR
+
+    #Unzip the odt file and change to that directory
+    if [ $ARG_PICTURES == 1 ]; then
+        echo "Progress:    Extracting Pictures ................ $FILE_BASENAME"
+        unzip -qo $FILE_BASENAME 'Pictures/*' -d $GIT_DIR
+    fi
+
+    #Unzip the odt file and change to that directory
+    if [ $ARG_UNZIP == 1 ]; then
+        echo "Progress:    Unzipping .......................... $FILE_BASENAME"
+        unzip -qo $FILE_BASENAME -d $GIT_DIR
+    fi
+
+    #Change to GIT DIR
+    cd $GIT_DIR
+
+    if [ $ARG_MD == 1 ]; then
+        #Create raw text formats
+        echo "Progress:    Creating markdown file of .......... $FILE_BASENAME"
+        pandoc -f odt -i ../$FILE_BASENAME -s -t markdown_strict -o content.md
+    fi
+
+    if [ $ARG_TXT == 1 ]; then
+        echo "Progress:    Creating text file of .............. $FILE_BASENAME"
+        pandoc -f odt -i ../$FILE_BASENAME -s -t plain -o content.txt
+    fi
+
+    if [ $ARG_UNZIP == 1 ]; then
+        echo "Progress:    Linting xml from ................... $FILE_BASENAME"
+        for f in *.xml; do
+            echo $f
+            xmllint --format $f --output $f
+        done
+    fi
+
+    #Exit the script
+    return 0
 
 }
 
