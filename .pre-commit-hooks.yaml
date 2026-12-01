@@ -1,7 +1,7 @@
 - id: libreoffice2git
   name: Extract and add
-  language: script
+  language: python
   always_run: true
-  entry: bash githook-pre-commit.sh
+  entry: python -c "import subprocess; subprocess.run(['bash', 'githook-pre-commit.sh'], check=True)"
   description: Extracts odt file and add it to git
   files: (\.odt)$
