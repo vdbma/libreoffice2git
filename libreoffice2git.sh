@@ -225,17 +225,6 @@ function main {
 
     parseArgs "$@";
 
-    echo $ARG_EXTRACT
-    echo $ARG_FILENAME
-
-    if [[ "$ARG_EXTRACT" == 1 ]] || [[ "$ARG_COMPRESS" == 1 ]]; then
-        #Change to the directory of the file
-        cd $(dirname "$ARG_FILENAME")
-        FILE_BASENAME=$(basename "$ARG_FILENAME")
-        EXTRACTION_DIR="$FILE_BASENAME.extracted"
-    fi
-
-
     if [[ "$ARG_EXTRACT" == 1 ]]; then
         cd "$(dirname "$ARG_FILENAME")"
         FILE_BASENAME=$(basename "$ARG_FILENAME")
