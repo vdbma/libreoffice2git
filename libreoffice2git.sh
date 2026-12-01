@@ -38,7 +38,7 @@ function checkDependancies {
 #Specify Usage
 function help {
     echo "USAGE:"
-    echo "  $PROG_NAME -x [-hpmt] ODT_FILE"
+    echo "  $PROG_NAME [-hpmt] -x ODT_FILE"
     echo "  $PROG_NAME -z DIR OUT_ODT_FILE"
     echo ""
     echo "    where:
@@ -65,7 +65,6 @@ function parseArgs {
     for arg in "$@"; do
         shift
         case "$arg" in
-            "--input")        set -- "$@" "-i" ;;
             "--pictures")     set -- "$@" "-p" ;;
             "--extract")      set -- "$@" "-x" ;;
             "--compress")     set -- "$@" "-z" ;;
@@ -82,9 +81,6 @@ function parseArgs {
             h)
                 help
                 exit
-                ;;
-            i)
-                ARG_FILENAME="$OPTARG"
                 ;;
             p)
                 ARG_PICTURES=1
@@ -115,37 +111,19 @@ function parseArgs {
     done
 
     # Collect positional arguments
-    shift $((OPTIND - 1))
 
     if [[ "$ARG_EXTRACT" == 1 && "$ARG_COMPRESS" == 1 ]]; then
         echo "ERROR: Extract and compress are mutually exclusive."
         exit 1
     fi
 
-    if [[ "$ARG_COMPRESS" == 1 ]]; then
-        [[ $# == 2 ]] || {
-            echo "ERROR: Compress requires DIR and OUT_ODT_FILE."
-            help
-            exit 1
-        }
+    shift $((OPTIND - 1))
 
-        ARG_DIRECTORY="$1"
-        ARG_OUTPUT="$2"
-
-    elif [[ "$ARG_EXTRACT" == 1 ]]; then
-        [[ $# == 1 ]] || {
-            echo "ERROR: Extract requires ODT_FILE."
-            help
-            exit 1
-        }
-
+    if [[ "$ARG_EXTRACT" == 1 ]]; then
         ARG_FILENAME="$1"
-
-        if [[ $(file --mime-type -b "$ARG_FILENAME") != application/vnd.oasis.opendocument.text ]]; then
-            echo "ERROR: Invalid filetype"
-            exit 1
-        fi
-
+    elif [[ "$ARG_COMPRESS" == 1 ]]; then
+        ARG_EXTRACTION_DIR="$1"
+        ARG_OUTPUT="$2"
     else
         echo "ERROR: Specify either -x or -z."
         help
@@ -158,7 +136,7 @@ function parseArgs {
 function extract {
     #Recreate the Git Directory
     # - We need to remove and allow commands to add again so that removed pictures, objects, etc. in new revisions are removed from GIT
-    echo "Progress:    Creating Git Directory for ......... $FILE_BASENAME"
+    echo "Progress:    Creating extraction Directory for ......... $FILE_BASENAME"
     rm -fr $EXTRACTION_DIR
     mkdir -p $EXTRACTION_DIR
 
@@ -200,7 +178,7 @@ function extract {
 
 function compress {
     echo "Progress:    Compressing files in......... $EXTRACTION_DIR"
-    tar -cz $EXTRACTION_DIR -f $ARG_FILENAME.odt
+    tar -cz $ARG_EXTRACTION_DIR -f $ARG_FILENAME
 
     return 0
 }
@@ -212,7 +190,6 @@ function main {
     local ARG_MD=0
     local ARG_TXT=0
     local PROG_NAME=$0
-    local ARG_PICTURES=0
     local ARG_EXTRACT=0
     local ARG_COMPRESS=0
 
@@ -221,7 +198,10 @@ function main {
 
     parseArgs "$@";
 
-    if [ ARG_EXTRACT ] || [ ARG_COMPRESS ]; then
+    echo $ARG_EXTRACT
+    echo $ARG_FILENAME
+
+    if [[ "$ARG_EXTRACT" == 1 ]] || [[ "$ARG_COMPRESS" == 1 ]]; then
         #Change to the directory of the file
         cd $(dirname "$ARG_FILENAME")
         FILE_BASENAME=$(basename "$ARG_FILENAME")
@@ -229,9 +209,15 @@ function main {
     fi
 
 
-    if [ ARG_EXTRACT ]; then
+    if [[ "$ARG_EXTRACT" == 1 ]]; then
+        cd "$(dirname "$ARG_FILENAME")"
+        FILE_BASENAME=$(basename "$ARG_FILENAME")
+        EXTRACTION_DIR="$FILE_BASENAME.extracted"
         extract
-    elif [ ARG_COMPRESS ]; then
+
+    elif [[ "$ARG_COMPRESS" == 1 ]]; then
+        ARG_FILENAME="$ARG_OUTPUT"
+        EXTRACTION_DIR="$ARG_EXTRACTION_DIR"
         compress
     fi
 
