@@ -2,6 +2,6 @@
   name: Extract and add
   language: system
   always_run: true
-  entry: bash githook-pre-commit.sh
+  entry: githook-pre-commit.sh
   description: Extracts odt file and add it to git
   files: (\.odt)$
