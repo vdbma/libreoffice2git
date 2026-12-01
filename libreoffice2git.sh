@@ -42,10 +42,10 @@ function help {
     echo "    where:
         -i    --input            Input file (.odt format)
         -p    --pictures         Extract the pictures
-        -z    --unzip             Save the full unzipped ODT (includes -p)
-        -h    --help              show this help text
-        -t    --text              produce .txt file of contents
-        -m    --md                produce markdown file of contents
+        -z    --unzip            Save the full unzipped ODT (includes -p)
+        -h    --help             show this help text
+        -t    --text             produce .txt file of contents
+        -m    --md               produce markdown file of contents
     "
     exit 1
 }
