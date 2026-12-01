@@ -38,12 +38,12 @@ function checkDependancies {
 #Specify Usage
 function help {
     echo "USAGE:"
-    echo "  $PROG_NAME [-hpmt] -x ODT_FILE"
+    echo "  $PROG_NAME [-hpmt] -x ODT_FILE <location>"
     echo "  $PROG_NAME -z DIR OUT_ODT_FILE"
     echo ""
     echo "    where:
         -p    --pictures         Extract the pictures
-        -x    --extract          Input file.odt. Save the full unzipped ODT (includes -p)
+        -x    --extract          Input file.odt. Save the full unzipped ODT (includes -p). location is './' by default
         -z    --compress         Saves a new odt file from extracted files.
         -h    --help             show this help text
         -t    --text             produce .txt file of contents
@@ -121,6 +121,11 @@ function parseArgs {
 
     if [[ "$ARG_EXTRACT" == 1 ]]; then
         ARG_FILENAME="$1"
+        if [[ "$2" == "" ]]; then
+            ARG_OUTPUT="./"
+        else
+            ARG_OUTPUT="$2"
+        fi
     elif [[ "$ARG_COMPRESS" == 1 ]]; then
         ARG_EXTRACTION_DIR="$1"
         ARG_OUTPUT="$2"
@@ -180,7 +185,6 @@ function compress {
     echo "Progress:    Reformatting files in......... $EXTRACTION_DIR"
 
     tmp_dir=$(mktemp -d)
-    echo "$tmp_dir"
 
     cp -r "$EXTRACTION_DIR"/. "$tmp_dir"/
 
@@ -228,7 +232,7 @@ function main {
     if [[ "$ARG_EXTRACT" == 1 ]]; then
         cd "$(dirname "$ARG_FILENAME")"
         FILE_BASENAME=$(basename "$ARG_FILENAME")
-        EXTRACTION_DIR="$FILE_BASENAME.extracted"
+        EXTRACTION_DIR=$ARG_OUTPUT/"$FILE_BASENAME.extracted"
         extract
 
     elif [[ "$ARG_COMPRESS" == 1 ]]; then
