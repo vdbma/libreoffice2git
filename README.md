@@ -18,13 +18,18 @@ This script provides a work-around in the meantime by creating a folder for each
 ## Usage
 
 ```
-USAGE: ./libreoffice2git.sh [-hpz] -i <file>
+$ bash libreoffice2git.sh --help
+USAGE:
+  libreoffice2git.sh [-hpmt] -x ODT_FILE <location>
+  libreoffice2git.sh -z DIR OUT_ODT_FILE
 
-  where:
-    -i  --input         Input file (.odt format)
-    -p  --pictures      Extract the pictures
-    -z  --unzip         Save the full unzipped ODT (includes -p)
-    -h  --help          show this help text
+    where:
+        -p    --pictures         Extract the pictures
+        -x    --extract          Input file.odt. Save the full unzipped ODT (includes -p). location is './' by default
+        -z    --compress         Saves a new odt file from extracted files.
+        -h    --help             show this help text
+        -t    --text             produce .txt file of contents
+        -m    --md               produce markdown file of contents
 ```
 
 Please note that this script requires unzip, pandoc and xmllint to be installed. These are easily installed on Mac (from Homebrew)(e.g. `brew install pandoc`) or Ubuntu (e.g. `apt-get install pandoc`)
