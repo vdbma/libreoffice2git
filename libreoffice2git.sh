@@ -118,7 +118,7 @@ function main {
 
     checkDependancies;
 
-    parseArgs;
+    parseArgs "$@";
 
     #Change to the directory of the file
     cd $(dirname "$ARG_FILENAME")
@@ -170,6 +170,6 @@ function main {
 
 }
 
-main;
+main $@
 
 exit 0
