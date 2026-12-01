@@ -40,19 +40,19 @@ Please note that this script requires unzip, pandoc and xmllint to be installed.
 Extract just markdown and plaintext from resume.odt
 
 ```
-./libreoffice2git.sh --input resume.odt
+./libreoffice2git.sh -x resume.odt
 ```
 
 Extract just markdown and plaintext with pictures from resume.odt
 
 ```
-./libreoffice2git.sh --pictures --input resume.odt
+./libreoffice2git.sh --pictures -x resume.odt
 ```
 
 Flatten the .odt into xml, pictures with markdown and plaintext from resume.odt
 
 ```
-./libreoffice2git.sh --pictures --unzip --input resume.odt
+./libreoffice2git.sh --pictures --unzip -x resume.odt
 ```
 
 Produce a new odt from data in `directory/`
