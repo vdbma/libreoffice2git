@@ -27,4 +27,4 @@ jobs:
         pip install pytest
     - name: Test with pytest
       run: |
-        pytest --color=yes
+        pytest --color=yes tests/tests.py
