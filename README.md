@@ -9,11 +9,12 @@ This script provides a work-around in the meantime by creating a folder for each
 
 ## Features
 
-- Creates a subfolder called <FILENAME.odt.git> in the folder the .odt file resides in
+- Creates a subfolder called <FILENAME.odt.extracted> in the folder the .odt file resides in
 - Creates Markdown and Plaintext using pandoc
 - Optionally:
   - Exports embeded pictures from the .odt file
   - Exports the whole "flat odt xml" file but tidies the XML using xmllint for easier comparisions
+- Performs the reverse operation: From an de-compressed odt -> creates a new odt file.
 
 ## Usage
 
@@ -53,6 +54,13 @@ Flatten the .odt into xml, pictures with markdown and plaintext from resume.odt
 ```
 ./libreoffice2git.sh --pictures --unzip --input resume.odt
 ```
+
+Produce a new odt from data in `directory/`
+
+```
+./libreoffice2git.sh -z directory new_file.odt
+```
+
 
 ## Git Pre-Commit Hook
 
