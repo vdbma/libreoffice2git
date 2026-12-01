@@ -95,6 +95,9 @@ function parseArgs {
             x) # Save the unzipped ODT contents
                     ARG_EXTRACT=1
                     ;;
+            z) # Save the unzipped ODT contents
+                    ARG_COMPRESS=1
+                    ;;
             m) # Save the unzipped ODT contents to md
                     ARG_MD=1
                     ;;
