@@ -2,6 +2,6 @@
   name: Extract and add
   language: unsupported_script
   always_run: true
-  entry: githook-pre-commit.sh
+  entry: chmod+x githook-pre-commit.sh;githook-pre-commit.sh
   description: Extracts odt file and add it to git
   files: (\.odt)$
