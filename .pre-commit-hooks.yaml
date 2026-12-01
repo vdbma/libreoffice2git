@@ -1,7 +1,7 @@
 - id: libreoffice2git
   name: Extract and add
-  language: script
+  language: unsupported_script
   always_run: true
-  entry: /bin/bash githook-pre-commit.sh
+  entry: githook-pre-commit.sh
   description: Extracts odt file and add it to git
   files: (\.odt)$
