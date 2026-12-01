@@ -45,6 +45,7 @@ def is_same(dir1, dir2):
 
 def test_extract(tmp_path):
     subprocess.run(f"bash {SCRIPT} -x {REFERENCE_FILE}  {tmp_path}".split(" ")) 
+    subprocess.run(f"mkdir tests/ReferenceFile_Ref/Configurations2") # this empty folder cannot be tracke by git
     assert is_same("tests/ReferenceFile_Ref",f"{tmp_path}/ReferenceFile.odt.extracted")
 
 
