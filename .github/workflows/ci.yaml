@@ -11,8 +11,7 @@ on:
 
 jobs:
   tests:
-    os:
-    - ubuntu-latest
+    runs-on: ubuntu-latest
 
     name: Performs tests
 
