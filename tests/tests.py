@@ -35,6 +35,7 @@ def is_same(dir1, dir2):
     compared = dircmp(dir1, dir2)
     if (compared.left_only or compared.right_only or compared.diff_files 
         or compared.funny_files):
+        print(f"Difference found in {dir1}:\n{os.listdir(dir1)}\n\n and {dir2}:\n{os.listdir(dir2)}")
         return False
     for subdir in compared.common_dirs:
         if not is_same(os.path.join(dir1, subdir), os.path.join(dir2, subdir)):
