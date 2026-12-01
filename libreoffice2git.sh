@@ -101,11 +101,11 @@ function parseArgs(){
 function main(){
 
   #Variables
-  ARG_PICTURES=0
-  ARG_UNZIP=0
-  ARG_MD=0
-  ARG_TXT=0
-  PROG_NAME=$0
+  local ARG_PICTURES=0
+  local ARG_UNZIP=0
+  local ARG_MD=0
+  local ARG_TXT=0
+  local PROG_NAME=$0
 
   checkDependancies;
 
@@ -113,8 +113,8 @@ function main(){
 
   #Change to the directory of the file
   cd $(dirname "$ARG_FILENAME")
-  FILE_BASENAME=$(basename "$ARG_FILENAME")
-  GIT_DIR="$FILE_BASENAME.git"
+  local FILE_BASENAME=$(basename "$ARG_FILENAME")
+  local GIT_DIR="$FILE_BASENAME.git"
 
   #Recreate the Git Directory
   # - We need to remove and allow commands to add again so that removed pictures, objects, etc. in new revisions are removed from GIT
