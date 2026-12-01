@@ -51,7 +51,8 @@ function help {
 
 function parseArgs(){
   if [ $# == 0 ]; then
-    echo "Missing argument."
+    echo "At least one argument is required, see --help below."
+    echo
     help
     exit 1
   fi
